@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Amazon KDP Royalty & Profit Calculator (2026)</title>
+    <meta name="description" content="Calculate your exact Amazon KDP paperback and hardcover royalties, printing costs, and net profit per book sale.">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #f4f6f9; color: #1e293b; line-height: 1.6; padding: 20px; }
+        .container { max-width: 760px; margin: 20px auto; }
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h1 { font-size: 2rem; color: #0f172a; margin-bottom: 8px; }
+        .header p { color: #64748b; font-size: 1.05rem; }
+        .card { background: #ffffff; border-radius: 16px; padding: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+        label { display: block; font-size: 0.9rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+        input[type="number"], select { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1rem; outline: none; background: #fff; transition: 0.2s; }
+        input[type="number"]:focus, select:focus { border-color: #2563eb; }
+        .btn { width: 100%; background: #2563eb; color: white; border: none; padding: 15px; font-size: 1.1rem; font-weight: 700; border-radius: 12px; cursor: pointer; margin-top: 25px; transition: 0.2s; }
+        .btn:hover { background: #1d4ed8; }
+        .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 30px; padding-top: 25px; border-top: 1px solid #e2e8f0; text-align: center; }
+        @media (max-width: 600px) { .results { grid-template-columns: 1fr; } }
+        .res-box { background: #f8fafc; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .res-box.green { background: #f0fdf4; border-color: #bbf7d0; }
+        .res-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; }
+        .res-val { font-size: 1.6rem; font-weight: 800; margin-top: 5px; }
+        .red-text { color: #dc2626; }
+        .green-text { color: #16a34a; }
+        .dark-text { color: #0f172a; }
+        .ad-space { margin: 20px auto; text-align: center; overflow-x: auto; display: flex; justify-content: center; }
+        .guide { background: #ffffff; border-radius: 16px; padding: 30px; margin-top: 25px; border: 1px solid #e2e8f0; }
+        .guide h2 { font-size: 1.4rem; color: #0f172a; margin-bottom: 12px; }
+        .guide h3 { font-size: 1.15rem; color: #1e293b; margin: 18px 0 8px; }
+        .guide p, .guide li { color: #475569; margin-bottom: 10px; font-size: 0.98rem; }
+        .guide ul { padding-left: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Amazon KDP Royalty Calculator</h1>
+        <p>Estimate your paperback printing costs and net royalty per sale on Amazon.</p>
+    </div>
+
+    <!-- Adsterra Top Banner -->
+    <div class="ad-space">
+        <script>
+          atOptions = {
+            'key' : '8b75779f039471fb54b7061301a798dc',
+            'format' : 'iframe',
+            'height' : 90,
+            'width' : 728,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bauval.org"></script>
+    </div>
+
+    <div class="card">
+        <div class="grid">
+            <div>
+                <label>Book List Price ($)</label>
+                <input type="number" id="listPrice" value="9.99" step="0.01" oninput="calculateKDP()">
+            </div>
+            <div>
+                <label>Page Count</label>
+                <input type="number" id="pageCount" value="100" min="24" max="828" oninput="calculateKDP()">
+            </div>
+            <div>
+                <label>Interior Type</label>
+                <select id="interiorType" onchange="calculateKDP()">
+                    <option value="bw">Black & White Interior</option>
+                    <option value="color">Standard Color Interior</option>
+                </select>
+            </div>
+            <div>
+                <label>Royalty Rate</label>
+                <select id="royaltyRate" onchange="calculateKDP()">
+                    <option value="0.60">60% (Amazon Marketplaces)</option>
+                    <option value="0.40">40% (Expanded Distribution)</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="btn" onclick="calculateKDP()">Calculate Royalty</button>
+
+        <div class="results">
+            <div class="res-box">
+                <div class="res-title">Printing Cost</div>
+                <div class="res-val red-text" id="printCost">$0.00</div>
+            </div>
+            <div class="res-box green">
+                <div class="res-title" style="color:#15803d;">Net Royalty</div>
+                <div class="res-val green-text" id="netRoyalty">$0.00</div>
+            </div>
+            <div class="res-box">
+                <div class="res-title">Minimum List Price</div>
+                <div class="res-val dark-text" id="minPrice">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="guide">
+        <h2>How Amazon KDP Royalties Are Calculated</h2>
+        <p>Amazon KDP pays authors a <strong>60% royalty rate</strong> on paperback books sold through Amazon marketplaces, minus the printing cost. Printing costs depend on your page count and whether your book uses black-and-white or color ink.</p>
+        <h3>Tips to Increase Your KDP Book Profits</h3>
+        <ul>
+            <li><strong>Optimize page count:</strong> Keep coloring books and low-content books between 80 and 120 pages to keep printing costs low while offering high value.</li>
+            <li><strong>Price strategically:</strong> Pricing at $7.99 or $9.99 often yields higher conversion rates than $12.99 for standard activity books.</li>
+            <li><strong>Watch Expanded Distribution:</strong> Expanded distribution drops your royalty rate to 40%, so make sure your list price covers printing costs.</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    function calculateKDP() {
+        const price = parseFloat(document.getElementById('listPrice').value) || 0;
+        const pages = parseInt(document.getElementById('pageCount').value) || 24;
+        const interior = document.getElementById('interiorType').value;
+        const rate = parseFloat(document.getElementById('royaltyRate').value);
+
+        let printCost = 0;
+        if (interior === 'bw') {
+            printCost = pages <= 108 ? 2.30 : (1.00 + (pages * 0.012));
+        } else {
+            printCost = pages <= 40 ? 3.65 : (1.00 + (pages * 0.065));
+        }
+
+        const royalty = Math.max(0, (price * rate) - printCost);
+        const minListPrice = printCost / rate;
+
+        document.getElementById('printCost').innerText = '$' + printCost.toFixed(2);
+        document.getElementById('netRoyalty').innerText = '$' + royalty.toFixed(2);
+        document.getElementById('minPrice').innerText = '$' + minListPrice.toFixed(2);
+    }
+    window.onload = calculateKDP;
+</script>
+</body>
+</html>
